@@ -1,0 +1,19 @@
+[tools]
+claude = "latest"
+codex = "latest"
+copilot = "latest"
+gemini = { version = "latest", allow_builds = ["@github/keytar", "node-pty"] }
+gh = "latest"
+go = "latest"
+"http:muse" = { version = "latest", url = "https://api.meta.ai/muse-launcher.sh", bin = "muse", version_list_url = "https://api.meta.ai/muse-code/channels/muse-stable", version_json_path = ".version" }
+java = "21"
+node = "25.8.0"
+"npm:playwright" = "latest"
+opencode = "latest"
+pi = "latest"
+"pipx:hermes-agent" = { version = "latest", extras = "all" }
+python = "3.12"
+uv = "latest"
+
+[settings.upgrade]
+auto_prune = false

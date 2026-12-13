@@ -1,0 +1,9 @@
+# Omarchy themes used on this machine: <name> <git-url>
+# Installed on demand by install.sh --with-themes (omarchy-theme-install).
+# Wallpapers/previews live in the theme repos, not here.
+city-783 https://github.com/OldJobobo/omarchy-city-783-theme
+dos-moos https://github.com/HANCORE-linux/omarchy-dos-moos-theme.git
+drac https://github.com/ShehabShaef/omarchy-drac-theme
+latchdark https://github.com/atif-1402/omarchy-latchdark-theme.git
+snow https://github.com/bjarneo/omarchy-snow-theme
+yuugure https://github.com/ItsABigIgloo/omarchy-yuugure-theme.git

@@ -1,0 +1,75 @@
+diff --git i/config/hypr/variables.lua w/config/hypr/variables.lua
+index 0d049e6..7bb083c 100644
+--- i/config/hypr/variables.lua
++++ w/config/hypr/variables.lua
+@@ -115,14 +115,14 @@ return {
+ 
+     -- Apps
+     kbTerminal                 = "SUPER + Q",
+-    kbBrowser                  = "SUPER + W",
++    kbBrowser                  = "SUPER + B",
+     kbEditor                   = "SUPER + SHIFT + K",
+     kbFileExplorer             = "SUPER + E",
+ 
+     -- Misc
+     kbSession                  = "CTRL + ALT + Delete",
+     kbPower                    = "SUPER + Escape",
+-    kbAltar                    = "SUPER + Space",
++    kbAltar                    = "SUPER + Tab",
+     kbLock                     = "SUPER + L",
+     kbRestoreLock              = "SUPER + ALT + L",
+ }
+diff --git i/config/quickshell/glyph/ear w/config/quickshell/glyph/ear
+index 7ddd01c..54576f5 100755
+--- i/config/quickshell/glyph/ear
++++ w/config/quickshell/glyph/ear
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python3
++#!/usr/bin/python3
+ # наушники Nothing / CMF по их RFCOMM-протоколу (подсмотрен в Gadgetbridge: service/devices/nothing/NothingProtocol.java)
+ #   ear MAC          → {"mode": 4, "l": 100, "r": 95, "case": 80}  (case — только когда наушники в кейсе;
+ #                       у полноразмерных и шейных одно "bat"; без шумодава — Ear (open) — нет "mode")
+@@ -6,13 +6,19 @@
+ # режимы: 1 high, 2 mid, 3 low, 4 adaptive, 5 off, 7 transparency
+ import json, re, socket, struct, sys, uuid
+ 
++# Some Python builds (mise/pyenv without BlueZ headers) omit the Bluetooth
++# constants. The Linux ABI values are stable; keep the helper importable there.
++AF_BLUETOOTH = getattr(socket, "AF_BLUETOOTH", 31)
++BTPROTO_L2CAP = getattr(socket, "BTPROTO_L2CAP", 0)
++BTPROTO_RFCOMM = getattr(socket, "BTPROTO_RFCOMM", 3)
++
+ CTRL = uuid.UUID("aeac4a03-dff5-498f-843a-34487cf133eb").bytes
+ 
+ 
+ # канал не постоянный у разных моделей — спросить SDP: у сервиса CTRL в списке протоколов RFCOMM (uuid16 0003) и номер
+ def channel(mac):
+     q = b"\x35\x11\x1c" + CTRL + b"\xff\xff\x35\x03\x09\x00\x04\x00"
+-    with socket.socket(socket.AF_BLUETOOTH, socket.SOCK_SEQPACKET, socket.BTPROTO_L2CAP) as s:
++    with socket.socket(AF_BLUETOOTH, socket.SOCK_SEQPACKET, BTPROTO_L2CAP) as s:
+         s.settimeout(4)
+         s.connect((mac, 1))
+         s.send(struct.pack(">BHH", 6, 1, len(q)) + q)
+@@ -60,7 +66,7 @@ def ask(s, reqs):
+ 
+ mac, *rest = sys.argv[1:]
+ reqs = [(0xF00F, bytes([1, int(rest[1]), 0]))] if rest[:1] == ["mode"] else []
+-with socket.socket(socket.AF_BLUETOOTH, socket.SOCK_STREAM, socket.BTPROTO_RFCOMM) as s:
++with socket.socket(AF_BLUETOOTH, socket.SOCK_STREAM, BTPROTO_RFCOMM) as s:
+     s.settimeout(4)
+     s.connect((mac, channel(mac)))
+     got = ask(s, reqs + [(0xC007, b""), (0xC01E, b"")])
+diff --git i/config/quickshell/glyph/shell.qml w/config/quickshell/glyph/shell.qml
+index 088084f..ee7370e 100644
+--- i/config/quickshell/glyph/shell.qml
++++ w/config/quickshell/glyph/shell.qml
+@@ -137,7 +137,8 @@ ShellRoot {
+     }
+     Shortcut { name: "launcherArm"; description: "Super pressed — reset interrupt"; onPressed: shell.interrupted = false }
+     Shortcut { name: "launcherInterrupt"; description: "Super+<key> — don't open the launcher"; onPressed: shell.interrupted = true }
+-    // Super+Space (алтарь у demonshot) — deck, дашборд снизу: лаунчер и так на тапе Super
++    Shortcut { name: "launcherOpen"; description: "launcher (Super+Space)"; onPressed: launcher.toggle() }
++    // Super+Space — лаунчер (shell:launcherOpen); deck — Super+Tab (алтарь у demonshot)
+     Shortcut { name: "altar"; description: "deck: bottom dashboard"; onPressed: deck.toggle() }
+     Shortcut { name: "quick"; description: "quick settings"; onPressed: quick.toggle() }
+     Shortcut { name: "ward"; description: "quick settings"; onPressed: quick.toggle() } // Super+N у demonshot — те же тумблеры
